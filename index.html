@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compañero de Bingo Digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            min-height: 90vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--warning);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            display: flex;
+            min-height: 70vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        /* CONTROLES */
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .number-input-container {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .number-input {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 3px solid var(--secondary);
+            border-radius: 10px 0 0 10px;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn i {
+            font-size: 1.2rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* PATRONES */
+        .patterns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .pattern-btn {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .pattern-btn.active {
+            border-color: var(--success);
+            background: #e8f6ef;
+            transform: scale(1.05);
+        }
+
+        /* HOJAS ACTIVAS */
+        .active-sheets {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .sheet-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sheet-info {
+            font-weight: bold;
+        }
+
+        /* ÁREA DE JUEGO */
+        .game-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sheets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        /* TARJETA DE BINGO */
+        .bingo-sheet {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .bingo-sheet.proximity-alert {
+            border-color: var(--warning);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .sheet-serial {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .bingo-card {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            position: relative;
+        }
+
+        .card-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .bingo-cell:hover {
+            background: #f0f8ff;
+        }
+
+        .bingo-cell.marked {
+            background: var(--success);
+            color: white;
+            transform: scale(0.95);
+        }
+
+        .bingo-cell.free {
+            background: var(--warning);
+            color: white;
+            font-weight: bold;
+        }
+
+        .proximity-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* UPLOAD SIMULADO */
+        .upload-area {
+            border: 3px dashed var(--secondary);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #f0f8ff;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .demo-sheets {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .demo-sheet {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .demo-sheet:hover {
+            border-color: var(--secondary);
+            background: #f0f8ff;
+        }
+
+        /* HISTORIAL */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+            
+            .sheets-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .patterns {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 1001;
+            animation: slideIn 0.3s, fadeOut 0.3s 2.7s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        .notification.danger {
+            background: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-dice"></i>
+                <h1>Compañero de Bingo Digital</h1>
+            </div>
+            <div class="stats">
+                <div class="stat"><i class="fas fa-table"></i> Hojas: <span id="sheetCount">0</span>/10</div>
+                <div class="stat"><i class="fas fa-dice-d20"></i> Cartas: <span id="cardCount">0</span></div>
+                <div class="stat"><i class="fas fa-bullhorn"></i> Números: <span id="calledCount">0</span></div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- SIDEBAR DE CONTROLES -->
+            <aside class="sidebar">
+                <div class="control-panel">
+                    <!-- ENTRADA DE NÚMEROS -->
+                    <div class="controls">
+                        <h3 class="section-title"><i class="fas fa-bullhorn"></i> Llamar Número</h3>
+                        <div class="number-input-container">
+                            <input type="number" class="number-input" id="numberInput" min="1" max="75" placeholder="1-75">
+                            <button class="btn btn-primary" id="callNumberBtn">
+                                <i class="fas fa-volume-up"></i> Llamar
+                            </button>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <button class="btn btn-warning" id="undoBtn">
+                                <i class="fas fa-undo"></i> Deshacer
+                            </button>
+                            <button class="btn btn-danger" id="clearBtn">
+                                <i class="fas fa-broom"></i> Reiniciar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PATRONES DE GANANCIA -->
+                    <div class="controls">
+                        <h3 class="section-title"><i class="fas fa-shapes"></i> Patrón Ganador</h3>
+                        <div class="patterns">
+                            <div class="pattern-btn active" data-pattern="full">Carta Llena</div>
+                            <div class="pattern-btn" data-pattern="corners">4 Esquinas</div>
+                            <div class="pattern-btn" data-pattern="x">X Completa</div>
+                            <div class="pattern-btn" data-pattern="line">Línea Central</div>
+                            <div class="pattern-btn" data-pattern="t">Letra T</div>
+                            <div class="pattern-btn" data-pattern="custom">Personalizado</div>
+                        </div>
+                    </div>
+
+                    <!-- GESTIÓN DE HOJAS -->
+                    <div class="controls">
+                        <h3 class="section-title"><i class="fas fa-file-upload"></i> Hojas Activas</h3>
+                        <button class="btn btn-success" id="uploadBtn" style="width: 100%; margin-bottom: 15px;">
+                            <i class="fas fa-plus"></i> Agregar Hojas
+                        </button>
+                        
+                        <div class="active-sheets" id="activeSheetsList">
+                            <!-- Las hojas aparecerán aquí -->
+                        </div>
+                    </div>
+
+                    <!-- HISTORIAL -->
+                    <div class="controls">
+                        <h3 class="section-title"><i class="fas fa-history"></i> Historial</h3>
+                        <div class="history-list" id="historyList">
+                            <!-- Historial de números llamados -->
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ÁREA PRINCIPAL DE JUEGO -->
+            <main class="game-area">
+                <div class="sheets-grid" id="sheetsGrid">
+                    <!-- Las hojas de bingo aparecerán aquí automáticamente -->
+                    <div class="welcome-message" style="text-align: center; padding: 50px; color: #666;">
+                        <i class="fas fa-dice" style="font-size: 4rem; color: #3498db; margin-bottom: 20px;"></i>
+                        <h2>¡Bienvenido al Compañero de Bingo Digital!</h2>
+                        <p style="margin: 20px 0;">Haz clic en "Agregar Hojas" para empezar a jugar</p>
+                        <button class="btn btn-success" id="addDemoSheetsBtn" style="font-size: 1.2rem; padding: 15px 30px;">
+                            <i class="fas fa-magic"></i> Cargar Hojas de Demostración
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL PARA AGREGAR HOJAS -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <h2 class="modal-title"><i class="fas fa-file-upload"></i> Agregar Hojas de Bingo</h2>
+            
+            <div class="upload-area" id="realUploadArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h3>Arrastra y suelta imágenes de hojas</h3>
+                <p>o haz clic para seleccionar archivos</p>
+                <p style="color: #666; font-size: 0.9rem; margin-top: 10px;">
+                    Formato recomendado: JPG/PNG alta resolución<br>
+                    Máx. 10 hojas simultáneas
+                </p>
+            </div>
+
+            <p style="text-align: center; margin: 20px 0; color: #666;">- O -</p>
+
+            <h3 style="margin-bottom: 15px;">Hojas de Demostración</h3>
+            <div class="demo-sheets">
+                <div class="demo-sheet" data-sheet="1">
+                    <strong>Hoja T#001</strong>
+                    <p>4 cartas de ejemplo</p>
+                </div>
+                <div class="demo-sheet" data-sheet="2">
+                    <strong>Hoja T#002</strong>
+                    <p>4 cartas de ejemplo</p>
+                </div>
+                <div class="demo-sheet" data-sheet="3">
+                    <strong>Hoja T#003</strong>
+                    <p>4 cartas de ejemplo</p>
+                </div>
+                <div class="demo-sheet" data-sheet="4">
+                    <strong>Hoja T#004</strong>
+                    <p>4 cartas de ejemplo</p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button class="btn btn-primary" id="confirmUploadBtn" style="flex: 1;">
+                    <i class="fas fa-check"></i> Agregar Seleccionadas
+                </button>
+                <button class="btn btn-danger" id="closeModalBtn">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="notificationArea"></div>
+
+    <script>
+        // ========== ESTADO DE LA APLICACIÓN ==========
+        const gameState = {
+            activeSheets: [], // Máximo 10 hojas
+            calledNumbers: [],
+            winningPattern: 'full',
+            gameHistory: [],
+            maxHistory: 100
+        };
+
+        // ========== PATRONES DE GANANCIA ==========
+        const patterns = {
+            full: Array(5).fill().map(() => Array(5).fill(true)),
+            corners: [
+                [true, false, false, false, true],
+                [false, false, false, false, false],
+                [false, false, true, false, false],
+                [false, false, false, false, false],
+                [true, false, false, false, true]
+            ],
+            x: [
+                [true, false, false, false, true],
+                [false, true, false, true, false],
+                [false, false, true, false, false],
+                [false, true, false, true, false],
+                [true, false, false, false, true]
+            ],
+            line: [
+                [false, false, false, false, false],
+                [false, false, false, false, false],
+                [true, true, true, true, true],
+                [false, false, false, false, false],
+                [false, false, false, false, false]
+            ],
+            t: [
+                [true, true, true, true, true],
+                [false, false, true, false, false],
+                [false, false, true, false, false],
+                [false, false, true, false, false],
+                [false, false, true, false, false]
+            ]
+        };
+
+        // ========== FUNCIONES DE UTILIDAD ==========
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}"></i> ${message}`;
+            document.getElementById('notificationArea').appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('sheetCount').textContent = gameState.activeSheets.length;
+            document.getElementById('cardCount').textContent = gameState.activeSheets.length * 4;
+            document.getElementById('calledCount').textContent = gameState.calledNumbers.length;
+        }
+
+        function updateHistoryList() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            const recentHistory = gameState.calledNumbers.slice(-10).reverse();
+            recentHistory.forEach(number => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <span><i class="fas fa-bullhorn"></i> Número ${number}</span>
+                    <span>${new Date().toLocaleTimeString()}</span>
+                `;
+                historyList.appendChild(item);
+            });
+        }
+
+        // ========== GENERAR HOJAS DE DEMOSTRACIÓN ==========
+        function generateRandomCard() {
+            const card = [];
+            const columns = [
+                [1, 15],  // Columna B: 1-15
+                [16, 30], // Columna I: 16-30
+                [31, 45], // Columna N: 31-45
+                [46, 60], // Columna G: 46-60
+                [61, 75]  // Columna O: 61-75
+            ];
+            
+            // Generar números para cada columna
+            for (let col = 0; col < 5; col++) {
+                const [min, max] = columns[col];
+                const columnNumbers = [];
+                
+                // Generar 5 números únicos para la columna
+                while (columnNumbers.length < 5) {
+                    const num = Math.floor(Math.random() * (max - min + 1)) + min;
+                    if (!columnNumbers.includes(num)) {
+                        columnNumbers.push(num);
+                    }
+                }
+                
+                // Agregar a la carta
+                for (let row = 0; row < 5; row++) {
+                    if (!card[row]) card[row] = [];
+                    card[row][col] = columnNumbers[row];
+                }
+            }
+            
+            // Hacer el espacio central FREE
+            card[2][2] = 'FREE';
+            
+            return card;
+        }
+
+        function generateDemoSheet(serialNumber) {
+            const sheet = {
+                id: Date.now() + Math.random(),
+                serialNumber: serialNumber,
+                cards: []
+            };
+            
+            // Generar 4 cartas
+            for (let i = 1; i <= 4; i++) {
+                sheet.cards.push({
+                    id: `${serialNumber}-C${i}`,
+                    cardNumber: i,
+                    grid: generateRandomCard(),
+                    markedCells: Array(5).fill().map(() => Array(5).fill(false)),
+                    proximityScore: 0
+                });
+            }
+            
+            return sheet;
+        }
+
+        // ========== FUNCIONES DEL JUEGO ==========
+        function callNumber(number) {
+            if (!number || number < 1 || number > 75) {
+                showNotification('Número debe estar entre 1 y 75', 'danger');
+                return;
+            }
+            
+            if (gameState.calledNumbers.includes(number)) {
+                showNotification(`El número ${number} ya fue llamado`, 'warning');
+                return;
+            }
+            
+            // Guardar en historial
+            gameState.gameHistory.push({
+                type: 'call',
+                number: number,
+                timestamp: new Date(),
+                previousState: JSON.parse(JSON.stringify(gameState.calledNumbers))
+            });
+            
+            // Limitar historial
+            if (gameState.gameHistory.length > gameState.maxHistory) {
+                gameState.gameHistory.shift();
+            }
+            
+            // Agregar número llamado
+            gameState.calledNumbers.push(number);
+            
+            // Marcar número en todas las cartas
+            let markedCount = 0;
+            let proximityAlerts = 0;
+            
+            gameState.activeSheets.forEach(sheet => {
+                sheet.cards.forEach(card => {
+                    for (let row = 0; row < 5; row++) {
+                        for (let col = 0; col < 5; col++) {
+                            if (card.grid[row][col] === number) {
+                                card.markedCells[row][col] = true;
+                                markedCount++;
+                                
+                                // Calcular proximidad
+                                updateCardProximity(card);
+                                if (card.proximityScore === 1) {
+                                    proximityAlerts++;
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            
+            // Actualizar interfaz
+            updateAllCards();
+            updateHistoryList();
+            updateStats();
+            
+            // Mostrar notificación
+            showNotification(`Número ${number} llamado. Marcado en ${markedCount} lugares.`, 'success');
+            
+            if (proximityAlerts > 0) {
+                setTimeout(() => {
+                    showNotification(`¡${proximityAlerts} carta(s) a 1 número de ganar!`, 'warning');
+                }, 500);
+            }
+            
+            // Limpiar entrada
+            document.getElementById('numberInput').value = '';
+            document.getElementById('numberInput').focus();
+        }
+
+        function updateCardProximity(card) {
+            const pattern = patterns[gameState.winningPattern];
+            let neededCells = 0;
+            
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    if (pattern[row][col] && !card.markedCells[row][col]) {
+                        neededCells++;
+                    }
+                }
+            }
+            
+            card.proximityScore = neededCells;
+            return neededCells;
+        }
+
+        function checkForWin(card) {
+            const pattern = patterns[gameState.winningPattern];
+            
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    if (pattern[row][col] && !card.markedCells[row][col]) {
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+
+        // ========== RENDERIZAR CARTAS ==========
+        function renderBingoCard(card) {
+            const isProximityAlert = card.proximityScore === 1;
+            const hasWon = checkForWin(card);
+            
+            let cardHTML = `
+                <div class="bingo-card ${hasWon ? 'proximity-alert' : ''}">
+                    <div class="card-title">Carta ${card.cardNumber}</div>
+                    ${isProximityAlert ? '<div class="proximity-badge">¡1 NÚMERO!</div>' : ''}
+                    <div class="bingo-grid">
+            `;
+            
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const number = card.grid[row][col];
+                    const isMarked = card.markedCells[row][col];
+                    const isFree = row === 2 && col === 2;
+                    
+                    cardHTML += `
+                        <div class="bingo-cell ${isMarked ? 'marked' : ''} ${isFree ? 'free' : ''}"
+                             onclick="toggleCell(${card.id}, ${row}, ${col})"
+                             title="Número ${number}">
+                            ${number}
+                        </div>
+                    `;
+                }
+            }
+            
+            cardHTML += `
+                    </div>
+                </div>
+            `;
+            
+            return cardHTML;
+        }
+
+        function renderBingoSheet(sheet) {
+            const cardsHTML = sheet.cards.map(card => renderBingoCard(card)).join('');
+            
+            return `
+                <div class="bingo-sheet">
+                    <div class="sheet-header">
+                        <div class="sheet-serial">${sheet.serialNumber}</div>
+                        <button class="btn btn-danger btn-sm" onclick="removeSheet('${sheet.id}')" style="padding: 5px 10px; font-size: 0.8rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="cards-container">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAllCards() {
+            const sheetsGrid = document.getElementById('sheetsGrid');
+            
+            if (gameState.activeSheets.length === 0) {
+                sheetsGrid.innerHTML = `
+                    <div class="welcome-message" style="text-align: center; padding: 50px; color: #666; width: 100%;">
+                        <i class="fas fa-dice" style="font-size: 4rem; color: #3498db; margin-bottom: 20px;"></i>
+                        <h2>¡Bienvenido al Compañero de Bingo Digital!</h2>
+                        <p style="margin: 20px 0;">Haz clic en "Agregar Hojas" para empezar a jugar</p>
+                        <button class="btn btn-success" id="addDemoSheetsBtn" style="font-size: 1.2rem; padding: 15px 30px;">
+                            <i class="fas fa-magic"></i> Cargar Hojas de Demostración
+                        </button>
+                    </div>
+                `;
+                
+                // Reagregar el evento al botón
+                document.getElementById('addDemoSheetsBtn')?.addEventListener('click', addDemoSheets);
+                return;
+            }
+            
+            sheetsGrid.innerHTML = gameState.activeSheets.map(sheet => renderBingoSheet(sheet)).join('');
+        }
+
+        function updateActiveSheetsList() {
+            const list = document.getElementById('activeSheetsList');
+            list.innerHTML = '';
+            
+            gameState.activeSheets.forEach(sheet => {
+                const item = document.createElement('div');
+                item.className = 'sheet-item';
+                item.innerHTML = `
+                    <div class="sheet-info">${sheet.serialNumber}</div>
+                    <div>4 cartas</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // ========== FUNCIONES DE INTERFAZ ==========
+        function toggleCell(cardId, row, col) {
+            const sheet = gameState.activeSheets.find(s => 
+                s.cards.some(c => c.id === cardId)
+            );
+            
+            if (!sheet) return;
+            
+            const card = sheet.cards.find(c => c.id === cardId);
+            if (!card) return;
+            
+            // Guardar en historial
+            gameState.gameHistory.push({
+                type: 'toggle',
+                cardId: cardId,
+                row: row,
+                col: col,
+                previousState: card.markedCells[row][col],
+                timestamp: new Date()
+            });
+            
+            // Limitar historial
+            if (gameState.gameHistory.length > gameState.maxHistory) {
+                gameState.gameHistory.shift();
+            }
+            
+            // Toggle la celda
+            card.markedCells[row][col] = !card.markedCells[row][col];
+            
+            // Actualizar proximidad
+            updateCardProximity(card);
+            
+            // Actualizar interfaz
+            updateAllCards();
+            showNotification(`Celda ${card.grid[row][col]} ${card.markedCells[row][col] ? 'marcada' : 'desmarcada'}`, 'success');
+        }
+
+        function undoLastAction() {
+            if (gameState.gameHistory.length === 0) {
+                showNotification('No hay acciones para deshacer', 'warning');
+                return;
+            }
+            
+            const lastAction = gameState.gameHistory.pop();
+            
+            switch (lastAction.type) {
+                case 'call':
+                    // Remover último número llamado
+                    const calledNumber = lastAction.number;
+                    gameState.calledNumbers = gameState.calledNumbers.filter(n => n !== calledNumber);
+                    
+                    // Desmarcar en todas las cartas
+                    gameState.activeSheets.forEach(sheet => {
+                        sheet.cards.forEach(card => {
+                            for (let row = 0; row < 5; row++) {
+                                for (let col = 0; col < 5; col++) {
+                                    if (card.grid[row][col] === calledNumber) {
+                                        card.markedCells[row][col] = false;
+                                    }
+                                }
+                            }
+                            updateCardProximity(card);
+                        });
+                    });
+                    
+                    showNotification(`Número ${calledNumber} removido`, 'success');
+                    break;
+                    
+                case 'toggle':
+                    // Restaurar estado anterior de celda
+                    const card = findCardById(lastAction.cardId);
+                    if (card) {
+                        card.markedCells[lastAction.row][lastAction.col] = lastAction.previousState;
+                        updateCardProximity(card);
+                        showNotification('Acción deshecha', 'success');
+                    }
+                    break;
+            }
+            
+            updateAllCards();
+            updateHistoryList();
+            updateStats();
+        }
+
+        function clearGame() {
+            if (!confirm('¿Estás seguro de reiniciar el juego? Se borrarán todos los números marcados.')) {
+                return;
+            }
+            
+            gameState.calledNumbers = [];
+            gameState.gameHistory = [];
+            
+            // Limpiar todas las celdas marcadas
+            gameState.activeSheets.forEach(sheet => {
+                sheet.cards.forEach(card => {
+                    card.markedCells = Array(5).fill().map(() => Array(5).fill(false));
+                    card.proximityScore = 0;
+                });
+            });
+            
+            updateAllCards();
+            updateHistoryList();
+            updateStats();
+            showNotification('Juego reiniciado correctamente', 'success');
+        }
+
+        function removeSheet(sheetId) {
+            if (!confirm('¿Eliminar esta hoja?')) return;
+            
+            gameState.activeSheets = gameState.activeSheets.filter(s => s.id !== sheetId);
+            updateAllCards();
+            updateActiveSheetsList();
+            updateStats();
+            showNotification('Hoja eliminada', 'success');
+        }
+
+        function addDemoSheets() {
+            if (gameState.activeSheets.length >= 10) {
+                showNotification('Máximo 10 hojas permitidas', 'danger');
+                return;
+            }
+            
+            // Agregar 2 hojas de demostración
+            const sheetsToAdd = Math.min(2, 10 - gameState.activeSheets.length);
+            
+            for (let i = 0; i < sheetsToAdd; i++) {
+                const sheetNumber = gameState.activeSheets.length + 1;
+                const sheet = generateDemoSheet(`T#${sheetNumber.toString().padStart(3, '0')}`);
+                gameState.activeSheets.push(sheet);
+            }
+            
+            updateAllCards();
+            updateActiveSheetsList();
+            updateStats();
+            showNotification(`${sheetsToAdd} hojas de demostración agregadas`, 'success');
+            
+            // Cerrar modal si está abierto
+            uploadModal.classList.remove('active');
+        }
+
+        function findCardById(cardId) {
+            for (const sheet of gameState.activeSheets) {
+                for (const card of sheet.cards) {
+                    if (card.id === cardId) {
+                        return card;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // ========== INICIALIZACIÓN ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referencias a elementos DOM
+            const numberInput = document.getElementById('numberInput');
+            const callNumberBtn = document.getElementById('callNumberBtn');
+            const undoBtn = document.getElementById('undoBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadModal = document.getElementById('uploadModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const confirmUploadBtn = document.getElementById('confirmUploadBtn');
+            const patternButtons = document.querySelectorAll('.pattern-btn');
+            const addDemoSheetsBtn = document.getElementById('addDemoSheetsBtn');
+
+            // Event Listeners
+            callNumberBtn.addEventListener('click', () => {
+                const number = parseInt(numberInput.value);
+                callNumber(number);
+            });
+
+            numberInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const number = parseInt(numberInput.value);
+                    callNumber(number);
+                }
+            });
+
+            undoBtn.addEventListener('click', undoLastAction);
+            clearBtn.addEventListener('click', clearGame);
+            
+            uploadBtn.addEventListener('click', () => {
+                uploadModal.classList.add('active');
+            });
+            
+            closeModalBtn.addEventListener('click', () => {
+                uploadModal.classList.remove('active');
+            });
+            
+            confirmUploadBtn.addEventListener('click', addDemoSheets);
+            
+            if (addDemoSheetsBtn) {
+                addDemoSheetsBtn.addEventListener('click', addDemoSheets);
+            }
+
+            // Patrones
+            patternButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    patternButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    gameState.winningPattern = btn.dataset.pattern;
+                    showNotification(`Patrón cambiado a: ${btn.textContent}`, 'success');
+                    
+                    // Recalcular proximidad con nuevo patrón
+                    gameState.activeSheets.forEach(sheet => {
+                        sheet.cards.forEach(card => {
+                            updateCardProximity(card);
+                        });
+                    });
+                    
+                    updateAllCards();
+                });
+            });
+
+            // Hojas de demostración en modal
+            document.querySelectorAll('.demo-sheet').forEach(sheet => {
+                sheet.addEventListener('click', function() {
+                    document.querySelectorAll('.demo-sheet').forEach(s => s.style.borderColor = '#ddd');
+                    this.style.borderColor = '#3498db';
+                    this.style.background = '#f0f8ff';
+                });
+            });
+
+            // Área de upload (simulada)
+            document.getElementById('realUploadArea').addEventListener('click', () => {
+                showNotification('En versión completa: abrir selector de archivos', 'warning');
+            });
+
+            // Inicializar estadísticas
+            updateStats();
+            updateHistoryList();
+            
+            // Enfocar el input al cargar
+            numberInput.focus();
+        });
+
+        // ========== FUNCIONES GLOBALES ==========
+        window.toggleCell = toggleCell;
+        window.removeSheet = removeSheet;
+        window.addDemoSheets = addDemoSheets;
+    </script>
+</body>
+</html>
